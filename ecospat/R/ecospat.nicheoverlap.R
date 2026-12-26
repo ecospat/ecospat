@@ -92,7 +92,7 @@ overlap.eq.gen <- function(repi,z1, z2,intersection = 0) {
   z2.sim <- ecospat.grid.clim.dyn(z2$glob, z2$glob1, data.frame(sp2.sim), R = length(z2$x))
   
   o.i <- ecospat.niche.overlap(z1.sim, z2.sim, cor = TRUE)  # overlap between random and observed niches
-  sim.dyn<-ecospat.niche.dyn.index(z1.sim, z2.sim, intersection = 0)$dynamic.index.w # dynamic indices between random and observed niches
+  sim.dyn<-ecospat.niche.dyn.index(z1.sim, z2.sim, intersection = intersection)$dynamic.index.w # dynamic indices between random and observed niches
   
   sim.o.D <- o.i$D  # storage of overlaps
   sim.o.I <- o.i$I
@@ -337,12 +337,12 @@ ecospat.niche.similarity.test <- function(z1, z2, rep, intersection = 0, rand.ty
   z2$z <- as.matrix(z2$z,wide=TRUE)
   
   if (ncores==1) {
-    sim.o <- as.data.frame(matrix(unlist(lapply(1:rep, overlap.sim.gen, z1, z2, rand.type = rand.type)),
+    sim.o <- as.data.frame(matrix(unlist(lapply(1:rep, overlap.sim.gen, z1, z2, rand.type = rand.type, intersection = intersection)),
                                   byrow = TRUE, ncol = 5))  #simulate random overlap  
   } else {
     cl <- parallel::makeCluster(ncores)  #open a cluster for parallelization
     invisible(parallel::clusterEvalQ(cl,library("ecospat")))  #import the internal function into the cluster
-    sim.o <- as.data.frame(matrix(unlist(parallel::parLapply(cl, 1:rep, overlap.sim.gen, z1, z2, rand.type = rand.type)),
+    sim.o <- as.data.frame(matrix(unlist(parallel::parLapply(cl, 1:rep, overlap.sim.gen, z1, z2, rand.type = rand.type, intersection = intersection)),
                                   byrow = TRUE, ncol = 5))  #simulate random overlap
     parallel::stopCluster(cl)  #shutdown the cluster
   }
