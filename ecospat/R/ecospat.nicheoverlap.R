@@ -111,7 +111,8 @@ p.val.gen<-function(sim,obs,alt){
   }else  if(alt == "lower"){
     p<-(sum(sim<=obs)+1)/(length(sim)+1)
   }else  if(alt == "different"){
-    p<-2*min(sum(sim >= obs) + 1,(sum(sim <= obs) + 1))/(length(sim)+1)
+    tail.count <- min(sum(sim >= obs), sum(sim <= obs)) + 1
+    p <- min(1, 2 * tail.count / (length(sim) + 1))
   }
   return(p)
 }
